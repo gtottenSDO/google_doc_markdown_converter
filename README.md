@@ -49,7 +49,23 @@ python convert_citations.py your_report.md --format quarto
 
 # Specify output filename stem (default: same as input)
 python convert_citations.py your_report.md --format quarto --output clean_report
+
+# Read from stdin (pipe or clipboard)
+cat your_report.md | python convert_citations.py --format markdown --output clean_report
+
+# Windows: paste from clipboard directly
+powershell -command "Get-Clipboard" | python convert_citations.py --format markdown --output clean_report
+
+# Mac: paste from clipboard directly
+pbpaste | python convert_citations.py --format markdown --output clean_report
 ```
+
+You can also pass `-` explicitly as the source to signal stdin:
+```bash
+python convert_citations.py - --format markdown --output clean_report < your_report.md
+```
+
+> **Note on `--output` with stdin:** When reading from stdin there is no filename to derive a default stem from, so `--output` is required (or the script will write to `output-linked.md`).
 
 ### Output files
 
@@ -64,11 +80,18 @@ python convert_citations.py your_report.md --format quarto --output clean_report
 quarto render your_report.qmd
 ```
 
-## How to export from Gemini Deep Research
+## How to get your Gemini Deep Research report into this script
 
+**Option A — Download as Markdown (most reliable)**
 1. In Gemini, open your Deep Research report and click **Export to Docs**
-2. In Google Docs, go to **File → Download → Markdown (.md)**
-3. Run this script on the downloaded `.md` file
+2. In Google Docs, go to **File -> Download -> Markdown (.md)**
+3. Run the script on the downloaded file
+
+**Option B — Copy-paste via clipboard**
+1. Select and copy the text from the Gemini Deep Research report
+2. Pipe it directly: `pbpaste | python convert_citations.py --format markdown --output my_report` (Mac) or `powershell -command "Get-Clipboard" | python convert_citations.py --format markdown --output my_report` (Windows)
+
+> The script handles citation artifacts from both the Google Docs export and direct copy-paste. If you see unresolved patterns in the output, the `WARNING` line will tell you how many remain.
 
 ## Input format
 

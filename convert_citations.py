@@ -2,13 +2,15 @@
 convert_citations.py — Clean up Gemini Deep Research / Google Docs citation exports.
 
 Supports two output modes:
-  --format quarto    → .qmd + .bib (Quarto bibliography with [@refN] citations)
-  --format markdown  → .md with Pandoc-style footnotes ([^N] / [^N]: ...)
+  --format quarto    -> .qmd + .bib (Quarto bibliography with [@refN] citations)
+  --format markdown  -> .md with Pandoc-style footnotes ([^N] / [^N]: ...)
 
 Usage:
   python convert_citations.py locations.md --format quarto
   python convert_citations.py locations.md --format markdown
   python convert_citations.py report.md --format quarto --output my_report
+  python convert_citations.py - --format markdown --output report   # read from stdin
+  cat report.md | python convert_citations.py --format markdown --output report
 """
 
 from __future__ import annotations
@@ -290,7 +292,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
-    p.add_argument("source", help="Path to the input .md file.")
+    p.add_argument(
+        "source",
+        nargs="?",
+        default="-",
+        help="Path to input .md file, or '-' / omit to read from stdin.",
+    )
     p.add_argument(
         "--format", "-f",
         choices=["quarto", "markdown"],
@@ -308,12 +315,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
 
-    src_path = Path(args.source)
-    if not src_path.exists():
-        sys.exit(f"ERROR: File not found: {args.source}")
-
-    text = src_path.read_text(encoding="utf-8")
-    output_stem = args.output or src_path.stem
+    if args.source == "-":
+        if sys.stdin.isatty():
+            sys.exit("ERROR: No input file given and stdin is a terminal. "
+                     "Pipe text in or pass a file path.")
+        text = sys.stdin.read()
+        output_stem = args.output or "output"
+    else:
+        src_path = Path(args.source)
+        if not src_path.exists():
+            sys.exit(f"ERROR: File not found: {args.source}")
+        text = src_path.read_text(encoding="utf-8")
+        output_stem = args.output or src_path.stem
 
     body, wc_raw = split_body_and_works_cited(text)
 
