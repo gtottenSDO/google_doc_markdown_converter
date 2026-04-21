@@ -5,6 +5,7 @@ __pycache__/
 
 # Local Claude Code settings
 .claude/
+CLAUDE.md
 
 # Debug / scratch files
 debug_*.txt
