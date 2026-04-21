@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local Claude Code settings
+.claude/
+
+# Debug / scratch files
+debug_*.txt
+*.tmp
